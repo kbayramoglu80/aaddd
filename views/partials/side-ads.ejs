@@ -1,0 +1,149 @@
+<% const leftList = Array.isArray(leftAds) ? leftAds : []; %>
+<% const rightList = Array.isArray(rightAds) ? rightAds : []; %>
+<% const topList = Array.isArray(topAds) ? topAds : []; %>
+<% const bottomList = Array.isArray(bottomAds) ? bottomAds : []; %>
+<% const customList = Array.isArray(customAds) ? customAds : []; %>
+
+<% if (leftList.length > 0) { %>
+<div class="side-ad-slot side-ad-left scroll-locked">
+    <% leftList.forEach((ad, i) => { %>
+    <a
+        href="<%= ad.link || '#' %>"
+        class="side-ad <%= i === 0 ? 'active' : '' %>"
+        data-rotate-ms="<%= (ad.rotateSeconds || 7) * 1000 %>"
+        style="width:<%= ad.width || 160 %>px;height:<%= ad.height || 600 %>px;"
+        target="_blank"
+        rel="nofollow sponsored noopener"
+        aria-label="Sol reklam alanı">
+        <% const adMedia = ad.media || ad.image; %>
+        <% if ((ad.mediaType === 'video') && adMedia) { %>
+            <video src="<%= adMedia %>" autoplay muted loop playsinline preload="metadata"></video>
+        <% } else { %>
+            <img src="<%= adMedia %>" alt="<%= ad.name || 'Reklam' %>">
+        <% } %>
+    </a>
+    <% }) %>
+</div>
+<% } %>
+
+<% if (rightList.length > 0) { %>
+<div class="side-ad-slot side-ad-right scroll-locked">
+    <% rightList.forEach((ad, i) => { %>
+    <a
+        href="<%= ad.link || '#' %>"
+        class="side-ad <%= i === 0 ? 'active' : '' %>"
+        data-rotate-ms="<%= (ad.rotateSeconds || 7) * 1000 %>"
+        style="width:<%= ad.width || 160 %>px;height:<%= ad.height || 600 %>px;"
+        target="_blank"
+        rel="nofollow sponsored noopener"
+        aria-label="Sağ reklam alanı">
+        <% const adMedia = ad.media || ad.image; %>
+        <% if ((ad.mediaType === 'video') && adMedia) { %>
+            <video src="<%= adMedia %>" autoplay muted loop playsinline preload="metadata"></video>
+        <% } else { %>
+            <img src="<%= adMedia %>" alt="<%= ad.name || 'Reklam' %>">
+        <% } %>
+    </a>
+    <% }) %>
+</div>
+<% } %>
+
+<% if (topList.length > 0) { %>
+<div class="side-ad-slot side-ad-top">
+    <% topList.forEach((ad, i) => { %>
+    <a
+        href="<%= ad.link || '#' %>"
+        class="side-ad <%= i === 0 ? 'active' : '' %>"
+        data-rotate-ms="<%= (ad.rotateSeconds || 7) * 1000 %>"
+        style="width:<%= ad.width || 728 %>px;height:<%= ad.height || 90 %>px;"
+        target="_blank"
+        rel="nofollow sponsored noopener"
+        aria-label="Üst reklam alanı">
+        <% const adMedia = ad.media || ad.image; %>
+        <% if ((ad.mediaType === 'video') && adMedia) { %>
+            <video src="<%= adMedia %>" autoplay muted loop playsinline preload="metadata"></video>
+        <% } else { %>
+            <img src="<%= adMedia %>" alt="<%= ad.name || 'Reklam' %>">
+        <% } %>
+    </a>
+    <% }) %>
+</div>
+<% } %>
+
+<% if (bottomList.length > 0) { %>
+<div class="side-ad-slot side-ad-bottom">
+    <% bottomList.forEach((ad, i) => { %>
+    <a
+        href="<%= ad.link || '#' %>"
+        class="side-ad <%= i === 0 ? 'active' : '' %>"
+        data-rotate-ms="<%= (ad.rotateSeconds || 7) * 1000 %>"
+        style="width:<%= ad.width || 728 %>px;height:<%= ad.height || 90 %>px;"
+        target="_blank"
+        rel="nofollow sponsored noopener"
+        aria-label="Alt reklam alanı">
+        <% const adMedia = ad.media || ad.image; %>
+        <% if ((ad.mediaType === 'video') && adMedia) { %>
+            <video src="<%= adMedia %>" autoplay muted loop playsinline preload="metadata"></video>
+        <% } else { %>
+            <img src="<%= adMedia %>" alt="<%= ad.name || 'Reklam' %>">
+        <% } %>
+    </a>
+    <% }) %>
+</div>
+<% } %>
+
+<% if (customList.length > 0) { %>
+    <% customList.forEach((ad, idx) => { %>
+    <% const fallbackStyle = 'top:' + (ad.customTop || 180) + 'px;left:' + (ad.customLeft || 12) + 'px;z-index:' + (ad.customZIndex || 60) + ';'; %>
+    <div class="side-ad-slot side-ad-custom" style="<%= ad.customStyles || fallbackStyle %>" data-custom-group="<%= idx %>">
+        <a
+            href="<%= ad.link || '#' %>"
+            class="side-ad active"
+            data-rotate-ms="<%= (ad.rotateSeconds || 7) * 1000 %>"
+            style="width:<%= ad.width || 160 %>px;height:<%= ad.height || 600 %>px;"
+            target="_blank"
+            rel="nofollow sponsored noopener"
+            aria-label="Özel reklam alanı">
+            <% const adMedia = ad.media || ad.image; %>
+            <% if ((ad.mediaType === 'video') && adMedia) { %>
+                <video src="<%= adMedia %>" autoplay muted loop playsinline preload="metadata"></video>
+            <% } else { %>
+                <img src="<%= adMedia %>" alt="<%= ad.name || 'Reklam' %>">
+            <% } %>
+        </a>
+    </div>
+    <% }) %>
+<% } %>
+
+<script>
+    (function() {
+        const slots = document.querySelectorAll('.side-ad-slot');
+        if (!slots.length) return;
+
+        slots.forEach((slot) => {
+            const items = slot.querySelectorAll('.side-ad');
+            if (items.length <= 1) return;
+
+            let index = 0;
+            let timer = null;
+
+            function scheduleNext() {
+                const currentItem = items[index];
+                const currentDuration = parseInt(currentItem.dataset.rotateMs || '7000', 10);
+
+                timer = setTimeout(() => {
+                    items[index].classList.remove('active');
+                    index = (index + 1) % items.length;
+                    items[index].classList.add('active');
+                    scheduleNext();
+                }, currentDuration);
+            }
+
+            if (timer) {
+                clearTimeout(timer);
+            }
+            // Start rotation with active item's own duration
+            scheduleNext();
+        });
+    })();
+</script>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Reklam Yönetimi - 59 Haber Kutusu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --red: #D32F2F; --red-dark: #B71C1C; --red-light: #FFEBEE;
+            --white: #FFFFFF; --gray-50: #FAFAFA; --gray-100: #F5F5F5;
+            --gray-200: #EEEEEE; --gray-300: #E0E0E0; --gray-600: #757575;
+            --gray-800: #424242; --gray-900: #212121;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--gray-100); color: var(--gray-900); }
+        a { text-decoration: none; color: inherit; }
+
+        .admin-header {
+            background: var(--gray-900); color: var(--white); padding: 16px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .admin-header h1 { font-size: 18px; font-weight: 700; }
+        .admin-header h1 span { color: var(--red); }
+        .admin-header a { color: var(--gray-600); font-size: 13px; transition: color 0.2s; }
+        .admin-header a:hover { color: var(--white); }
+
+        .admin-layout { display: grid; grid-template-columns: 390px 1fr; min-height: calc(100vh - 56px); }
+        .form-panel { background: #fff; padding: 28px; border-right: 1px solid var(--gray-200); overflow-y: auto; }
+        .list-panel { padding: 28px; overflow-y: auto; }
+        .form-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--red); }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 12px; border: 1.5px solid var(--gray-300); border-radius: 6px;
+            font-family: inherit; font-size: 14px; transition: border-color 0.2s; background: #fff;
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--red); }
+        .btn-submit {
+            width: 100%; padding: 12px; background: var(--red); color: #fff; border: none; border-radius: 6px;
+            font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-submit:hover { background: var(--red-dark); }
+        .btn-cancel {
+            display: inline-block; width: 100%; text-align: center; padding: 10px; margin-top: 8px;
+            color: var(--gray-600); font-size: 13px; font-weight: 600; border: 1.5px solid var(--gray-300); border-radius: 6px;
+        }
+
+        .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+        .ad-card { background: #fff; border: 1px solid var(--gray-200); border-radius: 10px; overflow: hidden; }
+        .ad-preview { background: var(--gray-50); padding: 12px; text-align: center; border-bottom: 1px solid var(--gray-200); }
+        .ad-preview img, .ad-preview video { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 6px; margin: 0 auto; }
+        .ad-info { padding: 14px; }
+        .ad-name { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+        .ad-meta { font-size: 12px; color: var(--gray-600); line-height: 1.7; }
+        .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-right: 6px; }
+        .badge-left { background: #E3F2FD; color: #1565C0; }
+        .badge-right { background: #E8F5E9; color: #2E7D32; }
+        .badge-passive { background: #F5F5F5; color: #757575; }
+        .ad-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .action-btn {
+            padding: 6px 12px; font-size: 11px; font-weight: 600; border-radius: 4px; border: none;
+            cursor: pointer; font-family: inherit; transition: opacity 0.2s;
+        }
+        .action-btn:hover { opacity: 0.85; }
+        .btn-edit { background: #E3F2FD; color: #1565C0; }
+        .btn-toggle { background: #F5F5F5; color: #424242; }
+        .btn-delete { background: #FFEBEE; color: #D32F2F; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--gray-600); background: #fff; border-radius: 10px; border: 1px solid var(--gray-200); }
+
+        @media (max-width: 900px) {
+            .admin-layout { grid-template-columns: 1fr; }
+            .form-panel { border-right: none; border-bottom: 1px solid var(--gray-200); }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1><span>59</span> Haber Kutusu - Reklam Yönetimi</h1>
+        <div style="display:flex;gap:16px;align-items:center;">
+            <a href="/<%= adminPath %>">Haberler</a>
+            <a href="/<%= adminPath %>/scraper" style="color:#66BB6A;font-weight:600;">Haber Çekici</a>
+            <a href="/">&#8592; Siteye Dön</a>
+            <a href="/<%= adminPath %>/cikis" style="color:#ef5350;">Çıkış Yap</a>
+        </div>
+    </div>
+
+    <div class="admin-layout">
+        <div class="form-panel">
+            <h3 class="form-title"><%= editAd ? 'Reklamı Düzenle' : 'Yeni Reklam Ekle' %></h3>
+            <form action="<%= editAd ? '/api/ads/' + editAd._id : '/api/ads' %>" method="POST" enctype="multipart/form-data" autocomplete="off">
+                <div class="form-group">
+                    <label>Reklam Adı</label>
+                    <input type="text" name="name" required placeholder="Örn: Sağ Banner - Şirket A" value="<%= editAd ? editAd.name : '' %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Yönlendirme Linki</label>
+                    <input type="url" name="link" placeholder="https://ornek.com" value="<%= editAd ? editAd.link : '' %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Konum</label>
+                    <select name="position" required>
+                        <option value="left" <%= editAd && editAd.position === 'left' ? 'selected' : (!editAd ? 'selected' : '') %>>Sol</option>
+                        <option value="right" <%= editAd && editAd.position === 'right' ? 'selected' : '' %>>Sağ</option>
+                        <option value="top" <%= editAd && editAd.position === 'top' ? 'selected' : '' %>>Üst</option>
+                        <option value="bottom" <%= editAd && editAd.position === 'bottom' ? 'selected' : '' %>>Alt</option>
+                        <option value="custom" <%= editAd && editAd.position === 'custom' ? 'selected' : '' %>>Özel Konum</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Gösterim Sayfası</label>
+                    <select name="pageTarget" required>
+                        <option value="all" <%= !editAd || (editAd.pageTarget || 'all') === 'all' ? 'selected' : '' %>>Tüm Sayfalar</option>
+                        <option value="home" <%= editAd && editAd.pageTarget === 'home' ? 'selected' : '' %>>Ana Sayfa</option>
+                        <option value="category" <%= editAd && editAd.pageTarget === 'category' ? 'selected' : '' %>>Kategori Sayfası</option>
+                        <option value="detail" <%= editAd && editAd.pageTarget === 'detail' ? 'selected' : '' %>>Haber Detay</option>
+                        <option value="kunye" <%= editAd && editAd.pageTarget === 'kunye' ? 'selected' : '' %>>Künye</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Reklam Türü</label>
+                    <select name="mediaType" required>
+                        <option value="image" <%= !editAd || (editAd.mediaType || 'image') === 'image' ? 'selected' : '' %>>Görsel</option>
+                        <option value="video" <%= editAd && editAd.mediaType === 'video' ? 'selected' : '' %>>Video (MP4)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Genişlik (px)</label>
+                    <input type="number" name="width" min="80" max="500" value="<%= editAd ? editAd.width : 160 %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Yükseklik (px)</label>
+                    <input type="number" name="height" min="100" max="1200" value="<%= editAd ? editAd.height : 600 %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Dönüş Süresi (saniye)</label>
+                    <input type="number" name="rotateSeconds" min="1" max="120" value="<%= editAd ? (editAd.rotateSeconds || 7) : 7 %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Reklam Medyası (Görsel / MP4)</label>
+                    <input type="file" name="media" accept="image/*,video/mp4" <%= editAd ? '' : 'required' %>>
+                    <p style="font-size:11px;color:#757575;margin-top:6px;">Görsel ve MP4 videolar birlikte kullanılabilir; sistem reklamları sırayla döndürür.</p>
+                    <% if (editAd && (editAd.media || editAd.image)) { %>
+                        <input type="hidden" name="existingMedia" value="<%= editAd.media || editAd.image %>">
+                        <input type="hidden" name="existingMediaType" value="<%= editAd.mediaType || 'image' %>">
+                        <p style="font-size:11px;color:#757575;margin-top:6px;">Mevcut medya: <%= editAd.media || editAd.image %></p>
+                    <% } %>
+                </div>
+
+                <div class="form-group">
+                    <label>Başlangıç Tarihi (opsiyonel)</label>
+                    <input type="date" name="startDate" value="<%= editAd && editAd.startDate ? new Date(editAd.startDate).toISOString().substring(0, 10) : '' %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Bitiş Tarihi (opsiyonel)</label>
+                    <input type="date" name="endDate" value="<%= editAd && editAd.endDate ? new Date(editAd.endDate).toISOString().substring(0, 10) : '' %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Özel Konum - Üst Mesafe (px)</label>
+                    <input type="number" name="customTop" min="0" max="5000" value="<%= editAd ? (editAd.customTop ?? 180) : 180 %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Özel Konum - Sol Mesafe (px)</label>
+                    <input type="number" name="customLeft" min="0" max="5000" value="<%= editAd ? (editAd.customLeft ?? 12) : 12 %>">
+                </div>
+
+                <div class="form-group">
+                    <label>Özel Konum - Z-index</label>
+                    <input type="number" name="customZIndex" min="1" max="9999" value="<%= editAd ? (editAd.customZIndex ?? 60) : 60 %>">
+                    <p style="font-size:11px;color:#757575;margin-top:6px;">Bu alanlar sadece "Özel Konum" seçtiğinizde kullanılır.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Gelişmiş CSS (opsiyonel)</label>
+                    <input type="text" name="customStyles" placeholder="ileri seviye için: top:220px;left:30px;z-index:70;" value="<%= editAd ? (editAd.customStyles || '') : '' %>">
+                </div>
+
+                <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" id="active" name="active" style="width:16px;height:16px;" <%= !editAd || editAd.active ? 'checked' : '' %>>
+                    <label for="active" style="margin:0;text-transform:none;letter-spacing:0;">Aktif</label>
+                </div>
+
+                <button type="submit" class="btn-submit"><%= editAd ? 'Güncelle' : 'Reklamı Kaydet' %></button>
+                <% if (editAd) { %>
+                    <a href="/<%= adminPath %>/ads" class="btn-cancel">İptal</a>
+                <% } %>
+            </form>
+        </div>
+
+        <div class="list-panel">
+            <% if (ads.length === 0) { %>
+                <div class="empty-state">
+                    <h3>Henüz reklam yok</h3>
+                    <p>Sol panelden sağ/sol reklam ekleyebilirsiniz.</p>
+                </div>
+            <% } else { %>
+                <div class="ads-grid">
+                    <% ads.forEach(ad => { %>
+                    <% const adMedia = ad.media || ad.image; %>
+                    <div class="ad-card">
+                        <div class="ad-preview">
+                            <% if (ad.mediaType === 'video' && adMedia) { %>
+                                <video src="<%= adMedia %>" muted playsinline controls preload="metadata"></video>
+                            <% } else if (adMedia) { %>
+                                <img src="<%= adMedia %>" alt="<%= ad.name %>">
+                            <% } %>
+                        </div>
+                        <div class="ad-info">
+                            <div class="ad-name"><%= ad.name %></div>
+                            <div class="ad-meta">
+                                <span class="badge <%= ad.position === 'left' ? 'badge-left' : 'badge-right' %>"><%= ad.position === 'left' ? 'SOL' : 'SAĞ' %></span>
+                                <% if (!ad.active) { %><span class="badge badge-passive">PASİF</span><% } %>
+                                <div>Tür: <strong><%= ad.mediaType === 'video' ? 'MP4 Video' : 'Görsel' %></strong></div>
+                                <div>Konum: <strong><%= ad.position %></strong> | Sayfa: <strong><%= ad.pageTarget || 'all' %></strong></div>
+                                <div>Boyut: <strong><%= ad.width %> x <%= ad.height %></strong> px</div>
+                                <div>Dönüş: <strong><%= ad.rotateSeconds || 7 %> sn</strong></div>
+                                <% if (ad.position === 'custom') { %>
+                                    <div>Özel Konum: <strong>top <%= ad.customTop ?? 180 %>px</strong>, <strong>left <%= ad.customLeft ?? 12 %>px</strong>, <strong>z <%= ad.customZIndex ?? 60 %></strong></div>
+                                <% } %>
+                                <div>
+                                    Tarih: <strong><%= ad.startDate ? new Date(ad.startDate).toLocaleDateString('tr-TR') : '-' %></strong>
+                                    -
+                                    <strong><%= ad.endDate ? new Date(ad.endDate).toLocaleDateString('tr-TR') : '-' %></strong>
+                                </div>
+                                <% if (ad.customStyles) { %>
+                                    <div>Özel CSS: <strong><%= ad.customStyles %></strong></div>
+                                <% } %>
+                                <div>Link: <a href="<%= ad.link || '#' %>" target="_blank" style="color:#1565C0;"><%= ad.link || '-' %></a></div>
+                            </div>
+                            <div class="ad-actions">
+                                <a href="/<%= adminPath %>/ads?edit=<%= ad._id %>" class="action-btn btn-edit">Düzenle</a>
+                                <form action="/api/ads/<%= ad._id %>/toggle" method="POST" style="display:inline;">
+                                    <button type="submit" class="action-btn btn-toggle"><%= ad.active ? 'Pasife Al' : 'Aktife Al' %></button>
+                                </form>
+                                <form action="/api/ads/<%= ad._id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Bu reklamı silmek istediğinize emin misiniz?')">
+                                    <button type="submit" class="action-btn btn-delete">Sil</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>
